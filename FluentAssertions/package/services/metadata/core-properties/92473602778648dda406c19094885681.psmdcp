@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<coreProperties xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.openxmlformats.org/package/2006/metadata/core-properties">
+  <dc:creator>Dennis Doomen, Jonas Nyrup</dc:creator>
+  <dc:description>A very extensive set of extension methods that allow you to more naturally specify the expected outcome of a TDD or
+      BDD-style unit tests. Targets .NET Framework 4.7, .NET Core 2.1 and 3.0, .NET 6, as well as .NET Standard 2.0 and 2.1.
+      Supports the unit test frameworks MSTest2, NUnit3, XUnit2, MSpec, and NSpec3.
+
+      Supported by InfoSupport B.V.</dc:description>
+  <dc:identifier>FluentAssertions</dc:identifier>
+  <version>6.12.0</version>
+  <keywords>MSTest2 xUnit NUnit MSpec NSpec TDD BDD Fluent netcore netstandard uwp</keywords>
+  <lastModifiedBy>NuGet.Build.Tasks.Pack, Version=6.7.0.111, Culture=neutral, PublicKeyToken=31bf3856ad364e35;.NET Standard 2.0</lastModifiedBy>
+</coreProperties>

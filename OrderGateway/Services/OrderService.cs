@@ -7,7 +7,7 @@ namespace OrderGateway.Services;
 public class OrderService
 {
     private readonly IRemoteClient _client;
-    private readonly Dictionary<string, Order?> _cache = new();
+    private readonly ConcurrentDictionary<string, Order?> _cache = new();
     private readonly ConcurrentDictionary<string, int> _retryCount = new();
 
     public OrderService(IRemoteClient client)
@@ -17,6 +17,11 @@ public class OrderService
 
     public async Task<string> LoadOrderAsync(string orderId, CancellationToken token)
     {
+        if (string.IsNullOrEmpty(orderId))
+        {
+            throw new ArgumentNullException(nameof(orderId));
+        }
+
         if (orderId.Length < 3)
         {
             await FetchWithRetryAsync(orderId, token);
@@ -29,7 +34,7 @@ public class OrderService
 
         var order = await FetchWithRetryAsync(orderId, token);
         _cache[orderId] = order;
-        return $"{order.Id}:{order.CustomerId}:{order.Amount}";
+        return $"{order.Id ?? "N/A"}:{order.CustomerId ?? "N/A"}:{order.Amount}";
     }
 
     private async Task<Order> FetchWithRetryAsync(string orderId, CancellationToken token)
@@ -42,20 +47,32 @@ public class OrderService
         {
             try
             {
-                var result = await _client.GetOrderAsync(orderId, CancellationToken.None);
-                return result!;
+                token.ThrowIfCancellationRequested();
+                var result = await _client.GetOrderAsync(orderId, token);
+                return result ?? throw new InvalidOperationException($"Remote client returned null for order {orderId}");
+            }
+            catch (OperationCanceledException ex)
+            {
+                // 取消异常立即终止，不重试
+                throw;
+            }
+            catch (TimeoutException ex)
+            {
+                // 超时异常记录后重试
+                last = ex;
             }
             catch (Exception ex)
             {
+                // 其他异常记录后重试
                 last = ex;
             }
 
             retry++;
             _retryCount.AddOrUpdate(orderId, 1, (_, v) => v + 1);
-            await Task.Delay(0);
+            await Task.Delay(0, token);
         }
 
-        throw new InvalidOperationException($"Failed to fetch {orderId}", last);
+        throw new InvalidOperationException($"Failed to fetch {orderId} after {maxRetry} retries", last);
     }
 
     public int GetRetryCount(string orderId) =>
